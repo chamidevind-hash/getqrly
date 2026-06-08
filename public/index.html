@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0697JNKPXY"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-0697JNKPXY');
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google-site-verification" content="ndSqi00hmDoUprVJDld01-ogSppqAnS5NWhiFNSz33U" />
+    <meta name="msvalidate.01" content="5AA28DAF81DF86AA1DFBC006D9BA0266" />
+    <meta
+      name="description"
+      content="Create free QR codes instantly with GetQRly. Generate, copy, and download high-quality PNG or SVG QR codes with no registration."
+    />
+    <meta name="theme-color" content="#0b0d0c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="GetQRly — Free QR Code Generator" />
+    <meta
+      property="og:description"
+      content="Create free QR codes in seconds. No sign-up, no limits, instant PNG and SVG downloads."
+    />
+    <meta property="og:url" content="https://getqrly.com/" />
+    <meta property="og:image" content="https://getqrly.com/og-image.png" />
+    <meta property="og:image:alt" content="GetQRly free QR code generator" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Free QR Code Generator — Create & Download | GetQRly</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b7f34a'/%3E%3Cpath d='M13 13h16v16H13zm5 5v6h6v-6zm17-5h16v16H35zm5 5v6h6v-6zM13 35h16v16H13zm5 5v6h6v-6zm17-5h7v7h-7zm9 0h7v16h-7zm-9 9h7v7h-7z' fill='%230b0d0c'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="GetQRly home">
+        <span class="brand-mark" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i>
+        </span>
+        <span>Get<span class="brand-accent">QR</span>ly</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#generator">Generator</a>
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+        <a href="/login">Login</a>
+      </nav>
+      <a class="header-cta" href="#generator">Create a QR <span>↗</span></a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> Free forever. No sign-up.</div>
+          <h1>Make a QR code.<br /><span>Make it yours.</span></h1>
+          <p>
+            Create clean, reliable QR codes in seconds. Download as PNG or SVG,
+            ready for anything.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-dark" href="#generator">Create your QR code <span>↗</span></a>
+            <a class="text-link" href="#features">See why it’s free <span>↓</span></a>
+          </div>
+          <div class="hero-proof">
+            <span><b>✓</b> No registration</span>
+            <span><b>✓</b> No watermarks</span>
+            <span><b>✓</b> No expiry</span>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="visual-label label-one">100% FREE</div>
+          <div class="visual-label label-two">SCAN ME</div>
+          <div class="visual-card">
+            <div class="decorative-qr">
+              <span></span><span></span><span></span>
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <p>getqrly.com</p>
+          </div>
+          <svg class="scribble" viewBox="0 0 120 80">
+            <path d="M6 69C31 8 83 10 109 37M93 27l17 10-8 17" />
+          </svg>
+        </div>
+      </section>
+
+      <section class="generator-section" id="generator">
+        <div class="section-intro">
+          <span class="kicker">QR GENERATOR</span>
+          <h2>One minute. One QR code.<br />That’s it.</h2>
+          <p>Choose what your QR code should do, add the details, and download.</p>
+        </div>
+
+        <div class="generator-shell">
+          <div class="generator-panel">
+            <div class="panel-heading">
+              <span class="step-number">01</span>
+              <div>
+                <h3>Add your content</h3>
+                <p>What should happen when someone scans?</p>
+              </div>
+            </div>
+
+            <form id="qr-form">
+              <label for="qr-type">QR code type</label>
+              <div class="select-wrap">
+                <select id="qr-type" name="qr-type">
+                  <option value="url">Website URL</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="wifi">WiFi network</option>
+                  <option value="email">Email</option>
+                  <option value="vcard">Contact card</option>
+                  <option value="phone">Phone call</option>
+                  <option value="sms">SMS</option>
+                  <option value="text">Plain text</option>
+                </select>
+              </div>
+              <div id="dynamic-fields" class="dynamic-fields"></div>
+              <p class="form-error" id="form-error" role="alert"></p>
+              <div class="form-actions">
+                <button class="button button-primary" type="submit">
+                  Generate QR code <span>↗</span>
+                </button>
+                <button class="button button-secondary" id="clear-button" type="button">Clear</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="preview-panel">
+            <div class="panel-heading">
+              <span class="step-number">02</span>
+              <div>
+                <h3>Your QR code</h3>
+                <p>Preview, copy, or download it.</p>
+              </div>
+            </div>
+            <div class="qr-preview" id="qr-preview">
+              <div class="preview-placeholder" id="preview-placeholder">
+                <div class="mini-qr" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <strong>Your QR code lives here</strong>
+                <p>Complete the form and hit generate.</p>
+              </div>
+              <div id="qr-code" aria-live="polite"></div>
+            </div>
+            <div class="download-actions">
+              <button class="button button-download" id="download-button" type="button" disabled>
+                Download PNG
+              </button>
+              <button class="button button-download" id="download-svg-button" type="button" disabled>
+                Download SVG
+              </button>
+              <button class="button button-copy" id="copy-button" type="button" disabled>
+                Copy image
+              </button>
+            </div>
+            <p class="action-status" id="action-status" aria-live="polite"></p>
+            <p class="privacy-note">🔒 Everything stays in your browser.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="features-section" id="features">
+        <div class="section-intro light-intro">
+          <span class="kicker">WHY GETQRLY?</span>
+          <h2>Everything you need.<br />Nothing you don’t.</h2>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-number">01</span>
+            <div class="feature-icon">FREE</div>
+            <h3>Free QR Codes</h3>
+            <p>Create as many as you need. No subscriptions, limits, or hidden costs.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-number">02</span>
+            <div class="feature-icon">↓</div>
+            <h3>Instant Download</h3>
+            <p>Get a crisp PNG or scalable SVG as soon as your code is ready.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-number">03</span>
+            <div class="feature-icon">▯</div>
+            <h3>Mobile Friendly</h3>
+            <p>Build, scan, and download comfortably from any screen size.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-number">04</span>
+            <div class="feature-icon">✕</div>
+            <h3>No Registration</h3>
+            <p>No account, email, or personal details. Just make your code and go.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="types-section" id="types">
+        <div class="section-intro">
+          <span class="kicker">ONE TOOL, MANY USES</span>
+          <h2>Whatever you need to share.</h2>
+          <p>Pick a format and jump straight into the generator.</p>
+        </div>
+        <div class="type-grid">
+          <button class="type-card" type="button" data-type="url"><b>↗</b><span>Website</span></button>
+          <button class="type-card" type="button" data-type="whatsapp"><b>◌</b><span>WhatsApp</span></button>
+          <button class="type-card" type="button" data-type="wifi"><b>⌁</b><span>WiFi</span></button>
+          <button class="type-card" type="button" data-type="email"><b>@</b><span>Email</span></button>
+          <button class="type-card" type="button" data-type="phone"><b>☎</b><span>Phone</span></button>
+          <button class="type-card" type="button" data-type="sms"><b>□</b><span>SMS</span></button>
+          <button class="type-card" type="button" data-type="text"><b>¶</b><span>Text</span></button>
+        </div>
+      </section>
+
+      <section class="faq-section" id="faq">
+        <div class="section-intro">
+          <span class="kicker">GOOD TO KNOW</span>
+          <h2>Questions, answered.</h2>
+        </div>
+        <div class="faq-list">
+          <details>
+            <summary>Is GetQRly really free?<span>+</span></summary>
+            <p>Yes. Create and download as many QR codes as you need without payment or an account.</p>
+          </details>
+          <details>
+            <summary>Do the QR codes expire?<span>+</span></summary>
+            <p>No. They are static QR codes and keep working as long as their destination is available.</p>
+          </details>
+          <details>
+            <summary>Is my information stored?<span>+</span></summary>
+            <p>No. Generation happens directly in your browser and the details you enter are not saved.</p>
+          </details>
+          <details>
+            <summary>Can I use them commercially?<span>+</span></summary>
+            <p>Yes. Your downloaded QR codes are ready for personal or commercial use.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand footer-brand" href="#">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>Get<span class="brand-accent">QR</span>ly</span>
+      </a>
+      <p>QR codes without the nonsense.</p>
+      <div class="footer-links">
+        <a href="#generator">Generator</a>
+        <a href="/qr-code-generator">QR Guides</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy-policy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/login">Login</a>
+      </div>
+      <small>© 2026 GetQRly. All rights reserved.</small>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
