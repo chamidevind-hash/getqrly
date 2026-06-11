@@ -56,6 +56,14 @@ const seoPages = {
       ["Design and privacy best practices", [
         "Give the code enough physical space and maintain strong contrast. Add a brief instruction such as “Scan to chat on WhatsApp” because a code without context may be ignored. Test it from the final printed size, not only from a large monitor. For a shop window or outdoor sign, account for the greater distance between the scanner and the code.",
         "Only publish a number intended for incoming customer conversations. A dedicated WhatsApp Business number is often preferable to a personal number because it supports business information, automated greetings, labels, and shared operational routines. The QR code starts a chat but does not send a message automatically; the scanner remains in control and chooses whether to send."
+      ]],
+      ["Benefits of a WhatsApp QR code", [
+        "A WhatsApp QR code creates a clear path from offline attention to a direct conversation. Customers do not have to copy a phone number, save a contact, or wonder which channel your team prefers. That simplicity is valuable on product packaging, printed advertisements, event displays, delivery vehicles, and receipts where space and attention are limited.",
+        "Pre-filled messages can also improve routing and reporting. A code beside a product can mention that product, while a code at an event can identify the event name. The customer can edit the text before sending, but your team still receives useful context more often. This can reduce repetitive questions, help staff respond accurately, and show which placements are generating conversations."
+      ]],
+      ["How to publish and maintain the code", [
+        "Place a short call to action beside the code and explain what the scanner can expect, such as sales advice, booking help, or customer support. Monitor the published number, use a professional profile, and prepare quick replies for common questions. If response times vary, state your normal service hours near the QR code.",
+        "Scan every final design before distributing it. Check the number, message, contrast, quiet zone, and physical size. If the WhatsApp number changes, the static QR code must be replaced. Keep the source artwork and a record of where each version was published so outdated signs, menus, or packaging can be updated promptly."
       ]]
     ],
     faqs: [
@@ -89,6 +97,14 @@ const seoPages = {
       ["Security considerations", [
         "Use a separate guest network instead of sharing access to the network that contains private computers, storage devices, payment systems, or business equipment. Most modern routers provide guest isolation controls. A strong password and current WPA2 or WPA3 security are preferable to an open connection, even when the QR code makes the password easy for legitimate visitors to use.",
         "Treat the printed code like the password it contains. Place it in an appropriate area rather than outdoors or in a publicly indexed online image. Replace the QR code when you rotate credentials, and remove old signs so guests do not repeatedly try an obsolete password. GetQRly does not store the information, but the downloaded image itself should still be handled thoughtfully."
+      ]],
+      ["Benefits for guests and staff", [
+        "A WiFi QR code removes one of the most common small interruptions in a customer-facing space. Visitors can connect without asking for a password, and staff do not need to spell credentials repeatedly. Faster access is especially useful in hotels, waiting rooms, meeting venues, coworking spaces, holiday rentals, and restaurants where guests may need menus, booking pages, or messaging services.",
+        "The code also reduces typing errors caused by long passwords, mixed capitalization, and special characters. A consistent printed card can look more professional than handwritten credentials and can include the network name, support instructions, and an acceptable-use note. It is a simple operational improvement that benefits both the visitor and the team serving them."
+      ]],
+      ["How to display and maintain your WiFi code", [
+        "Place the code where authorized guests can see it but casual passersby cannot. Reception desks, meeting rooms, guest folders, table cards, and room information displays are practical locations. Use a clear caption, keep the code flat and well lit, and avoid glossy finishes that produce glare. Test the final printed version from a normal scanning distance.",
+        "When the password, network name, or security type changes, generate a new code immediately and remove every old copy. Keep a simple list of display locations so updates are not missed. For business environments, review guest-network access regularly, install router updates, and separate visitor traffic from internal systems even when the connection process is convenient."
       ]]
     ],
     faqs: [
@@ -254,6 +270,14 @@ const seoPages = {
       ["Build a responsible review process", [
         "Ask all genuine customers for honest feedback rather than requesting reviews only from people expected to be positive. Do not offer rewards that depend on a favorable rating, and do not tell customers what score to choose. Platform policies and local rules can change, so businesses should follow Google’s current guidance and any requirements that apply in their market.",
         "Reviews are most valuable when the business also listens and responds. Monitor the profile, thank customers for useful feedback, and handle criticism professionally without exposing private information. The QR code makes access easier, but good service and a respectful follow-up process are what support a strong, credible reputation over time."
+      ]],
+      ["Benefits of making reviews easier", [
+        "Customers are more likely to complete a review when the correct page is easy to reach. A QR code avoids search results, similarly named businesses, and the extra steps involved in finding a review button. This is particularly helpful for businesses with multiple locations because each location can use a code that points to its own verified profile.",
+        "A steady flow of genuine feedback can help potential customers understand the experience you provide and can give your team practical insight. Review themes may reveal what customers value, where expectations are unclear, or which parts of a service need attention. The purpose of the QR code is not to manufacture praise; it is to make honest participation convenient."
+      ]],
+      ["How to maintain a review QR campaign", [
+        "Choose natural moments to invite feedback, such as after a completed appointment, delivered order, finished stay, or resolved support request. Train staff to use neutral language and make participation optional. A simple message like “Scan to share your experience” is more appropriate than asking for a specific rating.",
+        "Check the destination regularly because business-profile links and listing details can change. If a location closes, moves, or receives a new profile, replace its printed code. Keep signs clean and readable, test the actual print, and review customer comments as part of normal service improvement rather than treating the QR code as a one-time marketing item."
       ]]
     ],
     faqs: [
@@ -361,6 +385,94 @@ const seoPages = {
       ["Does scanning subscribe the user?", "No. It opens the YouTube destination and the user chooses whether to subscribe."],
       ["What happens if the video becomes private?", "The QR code still opens the URL, but viewers without access will not be able to watch it."]
     ]
+  },
+  "business-card-qr-code-generator": {
+    title: "Free Business Card QR Code Generator - Share Contact Details | GetQRly",
+    description: "Create a free business card QR code with your name, role, company, phone, email, website, and address. Download a vCard QR as PNG or SVG.",
+    eyebrow: "BUSINESS CARD QR CODE GENERATOR",
+    heading: "Turn your business card into a saved contact",
+    intro: "Create a scannable vCard QR code for business cards, badges, brochures, and networking materials. One scan can prepare your professional contact details to save.",
+    type: "business-card",
+    cta: "Create a business card QR code",
+    sections: [
+      ["What is a business card QR code?", [
+        "A business card QR code stores contact information in the vCard format, a widely supported standard for digital address books. When someone scans the code, their phone can display your name, company, job title, telephone number, email address, and website as a contact that is ready to save. The scanner remains in control and decides whether to add the details.",
+        "This does not replace the visual role of a well-designed business card. Instead, it removes the typing that normally happens after an introduction. A person can keep the physical card for context while saving accurate information to their phone. It is useful at conferences, sales meetings, property viewings, exhibitions, interviews, and any situation where follow-up matters."
+      ]],
+      ["How the business card generator works", [
+        "Enter the professional details you want to share in the tool above. Use the name and company formatting that recipients should see in their contacts. Add a complete international phone number, a monitored business email, your role, and a website beginning with HTTPS. Generate the code and inspect the preview before downloading it as PNG or SVG.",
+        "GetQRly creates a static vCard QR code in your browser. Your entered contact details are encoded directly into the image and are not submitted to create an online profile. Because the details are part of the pattern, a printed static code cannot be edited later. If your role, phone number, email, or company changes, create a new code and update the artwork."
+      ]],
+      ["Benefits of adding a QR code to a business card", [
+        "The primary benefit is accuracy. Phone numbers and email addresses can be mistyped when copied from a small card, especially in a busy networking environment. A QR code transfers the prepared fields directly and makes it more likely that a promising contact saves your information before the card is misplaced. It also gives people a clear action without requiring a special app.",
+        "A contact QR code can support accessibility and international networking. Recipients do not need to interpret unfamiliar number spacing or retype a name in another language. The same code can be reused on an event badge, presentation slide, proposal, brochure, email signature, or office sign, creating a consistent way to exchange professional details across print and digital materials."
+      ]],
+      ["Choose the right information to include", [
+        "Include details that are relevant to the relationship you want to build. A consultant may prioritize a direct phone number, email, role, and website. A retail representative may use a company line and product page. Avoid adding personal addresses, private numbers, or information that you do not intend to distribute publicly. Every person who can scan the card can view the encoded data.",
+        "Keep the contact focused rather than filling every possible field. A recognizable name, company, role, one primary phone number, one email address, and a useful website are usually enough. Check spelling, capitalization, country codes, and domain names carefully. Also make sure the linked website works well on phones, because many people will visit it immediately after saving the contact."
+      ]],
+      ["Design, print, and testing guidance", [
+        "Give the QR code sufficient room on the card and preserve a clear blank margin around it. Use a dark pattern on a light background and avoid placing it over a photograph, texture, fold, or reflective finish. A short instruction such as “Scan to save my contact” tells recipients what the code does and makes it more inviting than an unexplained graphic.",
+        "Download SVG when a designer will place the code into professional artwork because it remains sharp at any size. PNG is convenient for office documents and simple layouts. Always test a physical proof at the final dimensions with multiple phones before ordering a large print run. Confirm that each field appears correctly and that saving the contact does not produce duplicate or confusing labels."
+      ]],
+      ["Keep your contact experience professional", [
+        "The moments after a scan matter too. Use an email inbox you check, keep voicemail greetings current, and maintain the website shown in the contact. If you use the same code across several materials, keep a list of those placements. That list makes it easier to replace outdated versions after a rebrand, promotion, or contact-detail change.",
+        "For teams, establish a consistent format for employee cards so names, titles, phone numbers, and company URLs are presented uniformly. Individual QR codes should still contain the correct direct details for each person. A repeatable review process before printing protects the brand and prevents an incorrect phone number or old job title from being distributed at scale."
+      ]]
+    ],
+    faqs: [
+      ["What information can a business card QR code contain?", "It can include a name, company, job title, phone number, email address, website, and business address in a vCard contact."],
+      ["Will the contact save automatically?", "No. The phone displays the contact details and the scanner chooses whether to save them."],
+      ["Can I update the details after printing?", "A static vCard QR code cannot be edited. Generate and print a new code when contact information changes."],
+      ["What size should the QR code be on a business card?", "There is no single size for every design, but it must remain clear, include a quiet zone, and be tested on the final printed proof."],
+      ["Does GetQRly store my contact details?", "No. The static code is generated in your browser and the information is encoded into the downloaded image."]
+    ]
+  },
+  "restaurant-menu-qr-code-generator": {
+    title: "Free Restaurant Menu QR Code Generator - Create a Menu QR | GetQRly",
+    description: "Create a free restaurant menu QR code using your restaurant name, menu URL, and optional description. Download print-ready PNG or SVG files.",
+    eyebrow: "RESTAURANT MENU QR CODE GENERATOR",
+    heading: "Put your restaurant menu one scan away",
+    intro: "Turn a mobile-friendly menu, ordering page, or hosted PDF into a clean QR code for tables, windows, counters, takeaway packaging, and promotions.",
+    type: "restaurant-menu",
+    cta: "Create a restaurant menu QR code",
+    sections: [
+      ["What is a restaurant menu QR code?", [
+        "A restaurant menu QR code is a scannable link to a digital menu. Guests point their phone camera at the code, open the destination, and browse food, drinks, prices, dietary information, or ordering options. The QR image does not contain the whole menu; it contains the website address where the menu is published.",
+        "Restaurants use menu codes on table cards, counter signs, windows, room-service materials, delivery packaging, and outdoor seating. They can complement printed menus rather than replacing them completely. A digital destination is useful for detailed descriptions, multiple languages, accessibility information, seasonal updates, and links to booking or ordering systems."
+      ]],
+      ["How the menu QR generator works", [
+        "Publish the menu at a complete HTTPS web address, then paste that address into the generator above. It may point to a page on your restaurant website, a mobile ordering platform, or a hosted PDF. Generate the QR code, scan the preview, and confirm that the correct menu opens without requiring unnecessary navigation or an account.",
+        "Download PNG for common documents, social graphics, and simple table-card layouts. Choose SVG when a designer needs to resize the code for windows, signs, or professional print work. GetQRly generates the static image in your browser. The code remains tied to the exact URL, so maintaining a stable menu address is important for materials that will remain in use."
+      ]],
+      ["Benefits of a QR code menu", [
+        "A QR menu gives guests quick access to current information without typing a web address. A well-designed digital page can show descriptions, ingredients, allergen notices, photographs, availability, and translations more clearly than a small printed panel. It can also connect guests to reservations, loyalty programs, takeaway ordering, or delivery options when those actions are relevant.",
+        "Operationally, a stable menu page can reduce the need to reprint every table card when a dish or price changes. The restaurant updates the content at the destination while the QR code continues pointing to the same URL. This benefit depends on keeping that address unchanged. Replacing a PDF with a new filename or moving the menu page can break previously printed static codes."
+      ]],
+      ["Create a better mobile menu experience", [
+        "Design the destination for phones first. Use readable text, clear categories, useful search or navigation, and buttons large enough to tap. Avoid forcing guests to zoom around a desktop-sized PDF. Compress images so the menu loads quickly on mobile networks, and provide meaningful text alternatives where imagery is used to communicate important information.",
+        "Show prices, availability, service charges, dietary labels, and allergen guidance clearly. If guests can order from the page, explain table numbers, payment steps, and what happens after submission. Keep essential information accessible without requiring a social-media login or app installation. A QR code makes entry convenient, but the destination determines whether the overall experience feels easy."
+      ]],
+      ["Where to place restaurant menu codes", [
+        "Place the code where guests naturally need menu information: at the entrance, on tables, near a queue, at a bar, on a hotel room-service card, or on takeaway packaging. Pair it with a direct call to action such as “Scan to view the menu.” If several codes are present, label each purpose so guests can distinguish the menu from payment, WiFi, reviews, or social links.",
+        "Choose a size appropriate to the scanning distance and preserve an empty quiet zone around every side. Use high contrast and a matte, flat surface where possible. Avoid curved bottles, deep table edges, dim corners, and reflective laminates. Outdoor codes should be weather-resistant and large enough to scan without requiring someone to stand in an unsafe or inconvenient position."
+      ]],
+      ["Test and maintain your menu QR code", [
+        "Test the final artwork on iPhone and Android devices before printing. Scan from normal seated and standing positions, check the connection on mobile data, and make sure the page opens to the intended location and language. Ask someone unfamiliar with the design to try it; their experience may reveal unclear labels or a code that is too small.",
+        "Review the destination whenever prices, opening hours, dietary information, or ordering providers change. Keep the original URL active, use redirects carefully, and monitor for expired certificates or broken files. Maintain printed menus or an accessible alternative for guests who do not have a suitable phone, prefer not to scan, or need another format."
+      ]],
+      ["Use menu QR codes responsibly", [
+        "A menu code should improve choice, not create a barrier. Staff should still be able to explain dishes, answer allergen questions, and provide a physical option when needed. Do not rely on a QR page as the only source of safety-critical ingredient information if local requirements call for additional notices or staff confirmation.",
+        "Protect guest trust by linking only to your official menu or a recognized ordering partner. Avoid unnecessary tracking, unexpected downloads, or pages crowded with unrelated promotions. Display the restaurant name or logo beside the code so guests can identify the source. A simple, transparent experience is more likely to be used and remembered positively."
+      ]]
+    ],
+    faqs: [
+      ["Can I create a QR code for a PDF menu?", "Yes. Use a publicly accessible HTTPS link to the hosted PDF, though a responsive web page usually provides a better phone experience."],
+      ["Can I change menu items without replacing the QR code?", "Yes, if you update content at the same URL. If the menu URL changes, the static QR code must also be replaced."],
+      ["Should a restaurant remove all printed menus?", "Not necessarily. Keeping a clean physical or accessible alternative helps guests who cannot or prefer not to use a phone."],
+      ["Can the code link to online ordering?", "Yes. Paste the official mobile-friendly ordering-page URL and test the complete ordering flow before publishing."],
+      ["Where should I place a menu QR code?", "Use visible, well-lit locations such as tables, entrances, counters, windows, or takeaway materials, with a clear instruction beside it."]
+    ]
   }
 };
 
@@ -375,7 +487,9 @@ const pageNames = {
   "google-review-qr-code-generator": "Google Review QR Code",
   "instagram-qr-code-generator": "Instagram QR Code",
   "facebook-qr-code-generator": "Facebook QR Code",
-  "youtube-qr-code-generator": "YouTube QR Code"
+  "youtube-qr-code-generator": "YouTube QR Code",
+  "business-card-qr-code-generator": "Business Card QR Code",
+  "restaurant-menu-qr-code-generator": "Restaurant Menu QR Code"
 };
 
 function escapeJson(value) {
@@ -389,6 +503,8 @@ const typeLabels = {
   sms: "SMS",
   phone: "Phone call",
   vcard: "Contact card",
+  "business-card": "Business card",
+  "restaurant-menu": "Restaurant menu",
   url: "Website URL"
 };
 
@@ -465,15 +581,6 @@ function renderSeoPage(slug, page) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0697JNKPXY"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-0697JNKPXY');
-  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="ndSqi00hmDoUprVJDld01-ogSppqAnS5NWhiFNSz33U">
@@ -488,7 +595,7 @@ function renderSeoPage(slug, page) {
   <meta property="og:image" content="https://getqrly.com/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0b0d0c">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b7f34a'/%3E%3Cpath d='M13 13h16v16H13zm22 0h16v16H35zM13 35h16v16H13zm22 0h7v7h-7zm9 0h7v16h-7zm-9 9h7v7h-7z' fill='%230b0d0c'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/seo.css">
   <script type="application/ld+json">${escapeJson(faqSchema)}</script>
 </head>
@@ -497,6 +604,8 @@ function renderSeoPage(slug, page) {
     <a class="brand" href="/">Get<em>QR</em>ly</a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="/qr-code-generator">QR Generator</a>
+      <a href="#more-tools">Tools</a>
+      <a href="/guides">Guides</a>
       <a href="/#features">Features</a>
       <a class="nav-cta" href="#generator">Create a QR</a>
     </nav>
@@ -527,7 +636,7 @@ function renderSeoPage(slug, page) {
         ${faqs}
       </div>
     </section>
-    <section class="related">
+    <section class="related" id="more-tools">
       <div class="related-inner">
         <span class="section-label">EXPLORE GETQRLY</span>
         <h2>More free QR tools</h2>
@@ -541,7 +650,15 @@ function renderSeoPage(slug, page) {
     </section>
   </main>
   <footer>
+    <nav class="tool-footer-links" aria-label="QR tools">
+      <a href="/business-card-qr-code-generator">Business Card QR</a>
+      <a href="/restaurant-menu-qr-code-generator">Restaurant Menu QR</a>
+      <a href="/whatsapp-qr-code-generator">WhatsApp QR</a>
+      <a href="/wifi-qr-code-generator">WiFi QR</a>
+      <a href="/google-review-qr-code-generator">Google Review QR</a>
+    </nav>
     <nav class="legal-links" aria-label="Footer navigation">
+      <a href="/guides">Guides</a>
       <a href="/about">About</a>
       <a href="/contact">Contact</a>
       <a href="/privacy-policy">Privacy Policy</a>

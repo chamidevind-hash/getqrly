@@ -83,6 +83,56 @@ const fieldTemplates = {
       <input id="vcard-website" name="website" type="url" placeholder="https://example.com" />
     </div>
   `,
+  "business-card": `
+    <div class="field-row">
+      <div>
+        <label for="business-card-name">Full name</label>
+        <input id="business-card-name" name="name" type="text" placeholder="Alex Morgan" required />
+      </div>
+      <div>
+        <label for="business-card-role">Job title</label>
+        <input id="business-card-role" name="role" type="text" placeholder="Marketing Director" />
+      </div>
+    </div>
+    <div>
+      <label for="business-card-company">Company</label>
+      <input id="business-card-company" name="company" type="text" placeholder="Company name" />
+    </div>
+    <div class="field-row">
+      <div>
+        <label for="business-card-phone">Phone</label>
+        <input id="business-card-phone" name="phone" type="tel" placeholder="+1 555 123 4567" />
+      </div>
+      <div>
+        <label for="business-card-email">Email</label>
+        <input id="business-card-email" name="email" type="email" placeholder="alex@example.com" />
+      </div>
+    </div>
+    <div>
+      <label for="business-card-website">Website</label>
+      <input id="business-card-website" name="website" type="url" placeholder="https://example.com" />
+    </div>
+    <div>
+      <label for="business-card-address">Address</label>
+      <textarea id="business-card-address" name="address" placeholder="123 Main Street, City, Country"></textarea>
+    </div>
+  `,
+  "restaurant-menu": `
+    <div>
+      <label for="restaurant-name">Restaurant name</label>
+      <input id="restaurant-name" name="restaurant" type="text" placeholder="The Garden Table" required />
+    </div>
+    <div>
+      <label for="restaurant-menu-url">Menu URL</label>
+      <input id="restaurant-menu-url" name="url" type="url" placeholder="https://example.com/menu" required />
+      <p class="field-hint">Enter the public HTTPS address of your menu or ordering page.</p>
+    </div>
+    <div>
+      <label for="restaurant-description">Short description <span>(optional)</span></label>
+      <textarea id="restaurant-description" name="description" placeholder="Seasonal menu, daily specials, and online ordering"></textarea>
+      <p class="field-hint">This helps you review the setup. The QR code opens the menu URL directly.</p>
+    </div>
+  `,
   phone: `
     <div>
       <label for="phone-number">Phone number</label>
@@ -121,6 +171,12 @@ const clearButton = document.querySelector("#clear-button");
 const formError = document.querySelector("#form-error");
 const actionStatus = document.querySelector("#action-status");
 let qrInstance = null;
+
+function trackAnalyticsEvent(name, parameters = {}) {
+  if (typeof window.gtag === "function") {
+    window.gtag("event", name, parameters);
+  }
+}
 
 function renderFields(type) {
   dynamicFields.innerHTML = fieldTemplates[type];
@@ -161,22 +217,27 @@ function buildQrValue(type, data) {
       if (data.get("body").trim()) query.set("body", data.get("body").trim());
       return `mailto:${email}${query.toString() ? `?${query.toString()}` : ""}`;
     }
-    case "vcard": {
+    case "vcard":
+    case "business-card": {
       const name = escapeVcardValue(data.get("name").trim());
       const company = escapeVcardValue(data.get("company").trim());
       const phone = cleanPhoneNumber(data.get("phone"));
       const email = data.get("email").trim();
       const role = escapeVcardValue(data.get("role").trim());
       const website = data.get("website").trim();
+      const address = type === "business-card" ? escapeVcardValue(data.get("address").trim()) : "";
       const lines = ["BEGIN:VCARD", "VERSION:3.0", `FN:${name}`];
       if (company) lines.push(`ORG:${company}`);
       if (role) lines.push(`TITLE:${role}`);
       if (phone) lines.push(`TEL;TYPE=CELL:${phone}`);
       if (email) lines.push(`EMAIL:${email}`);
       if (website) lines.push(`URL:${website}`);
+      if (address) lines.push(`ADR;TYPE=WORK:;;${address};;;;`);
       lines.push("END:VCARD");
       return lines.join("\n");
     }
+    case "restaurant-menu":
+      return data.get("url").trim();
     case "phone":
       return `tel:${cleanPhoneNumber(data.get("phone"))}`;
     case "sms": {
@@ -204,21 +265,29 @@ function resetPreview() {
 
 function generateQrCode(value) {
   qrCode.innerHTML = "";
-  qrCode.style.display = "block";
-  placeholder.style.display = "none";
+  const contactCode = ["vcard", "business-card"].includes(qrType.value);
 
-  qrInstance = new QRCode(qrCode, {
-    text: value,
-    width: 220,
-    height: 220,
-    colorDark: "#17162d",
-    colorLight: "#ffffff",
-    correctLevel: QRCode.CorrectLevel.H,
-  });
-
-  downloadButton.disabled = false;
-  downloadSvgButton.disabled = false;
-  copyButton.disabled = false;
+  try {
+    qrInstance = new QRCode(qrCode, {
+      text: value,
+      width: 220,
+      height: 220,
+      colorDark: "#17162d",
+      colorLight: "#ffffff",
+      correctLevel: contactCode ? QRCode.CorrectLevel.L : QRCode.CorrectLevel.H,
+    });
+    qrCode.style.display = "block";
+    placeholder.style.display = "none";
+    downloadButton.disabled = false;
+    downloadSvgButton.disabled = false;
+    copyButton.disabled = false;
+    trackAnalyticsEvent("generate_qr_code", {
+      qr_type: qrType.value,
+    });
+  } catch {
+    resetPreview();
+    formError.textContent = "This QR code contains too much information. Shorten one or more fields and try again.";
+  }
 }
 
 qrType.addEventListener("change", () => {

@@ -1,33 +1,65 @@
 const express = require("express");
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
+const fs = require("fs");
 const path = require("path");
+
+try {
+  process.loadEnvFile(path.join(__dirname, ".env"));
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
+
 const QRCode = require("qrcode");
+const { injectGoogleAnalytics } = require("./analytics");
+const { articles, renderArticlePage, renderArticlesIndex } = require("./articles");
 const { seoPages, renderSeoPage } = require("./seo-pages");
 const { infoPages, renderInfoPage } = require("./info-pages");
 const {
   createQrCode,
   createSession,
   createUser,
+  countUserQrCodes,
   deleteExpiredSessions,
   deleteQrCode,
   deleteSession,
   findOwnedQrCode,
   findSession,
   findUser,
+  getQrAnalytics,
   getUserAnalytics,
   listUserQrCodes,
   resolveQrCode,
   updateQrCode,
 } = require("./database");
-const { renderAuthPage, renderDashboard, renderEditPage } = require("./auth-pages");
+const { listAvailablePlans } = require("./billing-service");
+const { canCreateDynamicQr, getEffectiveSubscription } = require("./plans");
+const {
+  renderAuthPage,
+  renderBillingPage,
+  renderDashboard,
+  renderEditPage,
+  renderQrAnalyticsPage,
+} = require("./auth-pages");
 
 const app = express();
 const port = process.env.PORT || 3000;
 const sessionCookieName = "getqrly_session";
 const sessionDurationMs = 30 * 24 * 60 * 60 * 1000;
+const homepageHtml = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
 
 app.use(express.urlencoded({ extended: false, limit: "20kb" }));
+
+app.use((req, res, next) => {
+  const send = res.send.bind(res);
+  res.send = (body) => {
+    const contentType = String(res.getHeader("content-type") || "");
+    const isHtml = contentType.includes("text/html")
+      || (typeof body === "string" && /<!doctype html|<html[\s>]/i.test(body));
+    return send(isHtml ? injectGoogleAnalytics(body) : body);
+  };
+  next();
+});
 
 function hashToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
@@ -91,7 +123,13 @@ app.use((req, res, next) => {
   }
 
   req.sessionTokenHash = hashToken(token);
-  req.user = { id: session.user_id, email: session.email };
+  req.user = {
+    id: session.user_id,
+    email: session.email,
+    plan: session.plan,
+    plan_expiry: session.plan_expiry,
+    max_dynamic_qr: session.max_dynamic_qr,
+  };
   req.csrfToken = session.csrf_token;
   return next();
 });
@@ -160,11 +198,16 @@ function isUniqueConstraint(error) {
 }
 
 function getDashboardData(req, additions = {}) {
+  const qrCodes = listUserQrCodes(req.user.id);
+  const subscription = getEffectiveSubscription(req.user);
+
   return {
     user: req.user,
     csrfToken: req.csrfToken,
-    qrCodes: listUserQrCodes(req.user.id),
+    qrCodes,
     analytics: getUserAnalytics(req.user.id),
+    subscription,
+    canCreateQr: canCreateDynamicQr(subscription, qrCodes.length),
     ...additions,
   };
 }
@@ -250,7 +293,25 @@ app.get("/dashboard", requireAuth, (req, res) => {
   return res.send(renderDashboard(getDashboardData(req, { success })));
 });
 
+app.get("/billing", requireAuth, (req, res) => {
+  return res.send(renderBillingPage({
+    user: req.user,
+    subscription: getEffectiveSubscription(req.user),
+    plans: listAvailablePlans(),
+  }));
+});
+
 app.post("/dashboard/qrcodes", requireAuth, requireCsrf, (req, res) => {
+  const subscription = getEffectiveSubscription(req.user);
+  const currentCount = countUserQrCodes(req.user.id);
+
+  if (!canCreateDynamicQr(subscription, currentCount)) {
+    const limit = subscription.maxDynamicQr;
+    return res.status(403).send(renderDashboard(getDashboardData(req, {
+      error: `Your ${subscription.name} plan allows ${limit} dynamic QR codes. Upgrade to create more.`,
+    })));
+  }
+
   const input = validateQrInput(req.body);
   if (input.error) {
     return res.status(400).send(renderDashboard(getDashboardData(req, { error: input.error })));
@@ -273,6 +334,17 @@ app.get("/dashboard/qrcodes/:id/edit", requireAuth, (req, res) => {
   const qrCode = findOwnedQrCode(Number(req.params.id), req.user.id);
   if (!qrCode) return res.status(404).type("text/plain").send("QR code not found.");
   return res.send(renderEditPage({ user: req.user, csrfToken: req.csrfToken, qrCode }));
+});
+
+app.get("/dashboard/qrcodes/:id/analytics", requireAuth, (req, res) => {
+  const analytics = getQrAnalytics(Number(req.params.id), req.user.id);
+  if (!analytics) return res.status(404).type("text/plain").send("QR code not found.");
+
+  return res.send(renderQrAnalyticsPage({
+    user: req.user,
+    analytics,
+    subscription: getEffectiveSubscription(req.user),
+  }));
 });
 
 app.post("/dashboard/qrcodes/:id/edit", requireAuth, requireCsrf, (req, res) => {
@@ -353,6 +425,16 @@ app.get("/dashboard/qrcodes/:id/qr.svg", requireAuth, async (req, res) => {
   return res.send(image);
 });
 
+app.get("/guides", (req, res) => {
+  res.type("html").send(renderArticlesIndex());
+});
+
+Object.entries(articles).forEach(([slug, article]) => {
+  app.get(`/guides/${slug}`, (req, res) => {
+    res.type("html").send(renderArticlePage(article));
+  });
+});
+
 Object.entries(seoPages).forEach(([slug, page]) => {
   app.get(`/${slug}`, (req, res) => {
     res.type("html").send(renderSeoPage(slug, page));
@@ -368,6 +450,7 @@ Object.entries(infoPages).forEach(([slug, page]) => {
 app.get("/q/:slug", (req, res) => {
   const qrCode = resolveQrCode(req.params.slug, {
     scannedAt: new Date().toISOString(),
+    ipAddress: String(req.ip || req.socket.remoteAddress || "").slice(0, 64),
     referrer: String(req.get("referer") || "").slice(0, 1000),
     userAgent: String(req.get("user-agent") || "").slice(0, 1000),
   });
@@ -381,6 +464,10 @@ app.get("/q/:slug", (req, res) => {
   }
 
   return res.redirect(302, qrCode.destinationUrl);
+});
+
+app.get("/", (req, res) => {
+  res.type("html").send(homepageHtml);
 });
 
 app.use(express.static(path.join(__dirname, "public")));

@@ -139,15 +139,6 @@ function renderInfoPage(slug, page) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0697JNKPXY"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-0697JNKPXY');
-  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="ndSqi00hmDoUprVJDld01-ogSppqAnS5NWhiFNSz33U">
@@ -162,7 +153,7 @@ function renderInfoPage(slug, page) {
   <meta property="og:image" content="https://getqrly.com/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0b0d0c">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b7f34a'/%3E%3Cpath d='M13 13h16v16H13zm22 0h16v16H35zM13 35h16v16H13zm22 0h7v7h-7zm9 0h7v16h-7zm-9 9h7v7h-7z' fill='%230b0d0c'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/seo.css">
 </head>
 <body>

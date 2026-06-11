@@ -11,28 +11,20 @@ function layout({ title, description, body, user = null }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0697JNKPXY"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-0697JNKPXY');
-  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <meta name="theme-color" content="#0b0d0c">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/account.css">
 </head>
 <body>
   <header class="account-header">
     <a class="account-brand" href="/">Get<span>QR</span>ly</a>
     <nav>
-      ${user ? `<a href="/dashboard">Dashboard</a>` : `<a href="/login">Login</a><a href="/register">Register</a>`}
+      ${user ? `<a href="/dashboard">Dashboard</a><a href="/billing">Billing</a>` : `<a href="/login">Login</a><a href="/register">Register</a>`}
     </nav>
   </header>
   ${body}
@@ -113,7 +105,7 @@ function describeReferrer(value = "") {
   }
 }
 
-function renderAnalytics(analytics) {
+function renderAnalytics(analytics, subscription) {
   const maxDaily = Math.max(1, ...analytics.daily.map((item) => item.scans));
   const maxTop = Math.max(1, ...analytics.topQrCodes.map((item) => item.scan_count));
   const dailyBars = analytics.daily.map((item) => `
@@ -154,6 +146,7 @@ function renderAnalytics(analytics) {
         <article class="metric-card"><span>Last 7 days</span><strong>${analytics.summary.sevenDayScans}</strong><small>Recorded events</small></article>
         <article class="metric-card"><span>Active QR codes</span><strong>${analytics.summary.activeQrCount}</strong><small>${analytics.summary.qrCount} total codes</small></article>
       </div>
+      ${subscription.hasFullAnalytics ? `
       <div class="analytics-grid">
         <article class="chart-card">
           <div class="chart-heading"><div><span class="kicker">TREND</span><h3>Scans over 14 days</h3></div><strong>${analytics.summary.thirtyDayScans}<small> last 30 days</small></strong></div>
@@ -173,11 +166,30 @@ function renderAnalytics(analytics) {
           </table>
         </div>
       </article>
+      ` : `
+      <article class="analytics-lock-card">
+        <div>
+          <span class="kicker">FULL ANALYTICS</span>
+          <h3>Unlock charts and scan history</h3>
+          <p>Your Free plan includes basic scan totals. Upgrade to Pro for trends, top codes, referrers, devices, and recent activity.</p>
+        </div>
+        <a class="primary-button" href="/billing#plans">Upgrade plan</a>
+      </article>
+      `}
     </section>
   `;
 }
 
-function renderDashboard({ user, csrfToken, qrCodes, analytics, error = "", success = "" }) {
+function renderDashboard({
+  user,
+  csrfToken,
+  qrCodes,
+  analytics,
+  subscription,
+  canCreateQr,
+  error = "",
+  success = "",
+}) {
   const rows = qrCodes.length
     ? qrCodes.map((qrCode) => {
       const shortUrl = `https://getqrly.com/q/${encodeURIComponent(qrCode.slug)}`;
@@ -204,9 +216,14 @@ function renderDashboard({ user, csrfToken, qrCodes, analytics, error = "", succ
           <button class="small-button copy-qr-url" type="button" data-qr-url="${escapeHtml(shortUrl)}">Copy</button>
         </td>
         <td data-label="Destination"><a class="destination" href="${escapeHtml(qrCode.destination_url)}" target="_blank" rel="noopener">${escapeHtml(qrCode.destination_url)}</a></td>
-        <td data-label="Scans"><strong class="scan-count">${qrCode.scan_count}</strong></td>
+        <td class="scan-summary" data-label="Scans">
+          <strong class="scan-count">${qrCode.scan_count}</strong>
+          <span>Today ${qrCode.today_scans} | 7d ${qrCode.seven_day_scans} | 30d ${qrCode.thirty_day_scans}</span>
+          <small>Last: ${escapeHtml(formatDate(qrCode.last_scan_at))}</small>
+        </td>
         <td data-label="Expires">${escapeHtml(formatDate(qrCode.expires_at))}</td>
         <td class="row-actions" data-label="Actions">
+          <a class="small-button analytics-button" href="/dashboard/qrcodes/${qrCode.id}/analytics">View Analytics</a>
           <button
             class="small-button preview-qr-button"
             type="button"
@@ -241,14 +258,31 @@ function renderDashboard({ user, csrfToken, qrCodes, analytics, error = "", succ
             <h1>Dynamic QR codes</h1>
             <p>Logged in as ${escapeHtml(user.email)}</p>
           </div>
-          <form method="post" action="/logout">
-            <input type="hidden" name="_csrf" value="${escapeHtml(csrfToken)}">
-            <button class="secondary-button" type="submit">Logout</button>
-          </form>
+          <div class="dashboard-account-actions">
+            <a class="plan-pill" href="/billing"><strong>${escapeHtml(subscription.name)}</strong> plan</a>
+            <form method="post" action="/logout">
+              <input type="hidden" name="_csrf" value="${escapeHtml(csrfToken)}">
+              <button class="secondary-button" type="submit">Logout</button>
+            </form>
+          </div>
         </div>
         ${error ? `<div class="form-message error" role="alert">${escapeHtml(error)}</div>` : ""}
         ${success ? `<div class="form-message success" role="status">${escapeHtml(success)}</div>` : ""}
-        ${renderAnalytics(analytics)}
+        <section class="plan-status-card">
+          <div>
+            <span class="kicker">CURRENT PLAN</span>
+            <h2>${escapeHtml(subscription.name)}</h2>
+            <p>${subscription.maxDynamicQr === null
+              ? `${qrCodes.length} dynamic QR codes used with no plan limit.`
+              : `${qrCodes.length} of ${subscription.maxDynamicQr} dynamic QR codes used.`}</p>
+            ${subscription.expired ? `<small>Your paid plan expired. Free plan limits are now active.</small>` : ""}
+          </div>
+          <div class="plan-status-actions">
+            <div class="usage-track"><i style="width:${subscription.maxDynamicQr === null ? 0 : Math.min(100, (qrCodes.length / subscription.maxDynamicQr) * 100)}%"></i></div>
+            <a class="primary-button" href="/billing#plans">${subscription.id === "business" ? "Manage plan" : "Upgrade plan"}</a>
+          </div>
+        </section>
+        ${renderAnalytics(analytics, subscription)}
         <section class="create-card">
           <div>
             <span class="kicker">NEW DYNAMIC CODE</span>
@@ -270,8 +304,9 @@ function renderDashboard({ user, csrfToken, qrCodes, analytics, error = "", succ
               <label for="expires-at">Expiration date <span>(optional)</span></label>
               <input id="expires-at" name="expiresAt" type="datetime-local">
             </div>
-            <button class="primary-button" type="submit">Create dynamic QR</button>
+            <button class="primary-button" type="submit" ${canCreateQr ? "" : "disabled"}>${canCreateQr ? "Create dynamic QR" : "Plan limit reached"}</button>
           </form>
+          ${canCreateQr ? "" : `<p class="limit-message">Upgrade your plan to create another dynamic QR code. <a href="/billing#plans">View plans</a>.</p>`}
         </section>
         <section class="table-card">
           <div class="table-heading">
@@ -303,6 +338,138 @@ function renderDashboard({ user, csrfToken, qrCodes, analytics, error = "", succ
           </div>
         </section>
       </div>
+    `,
+  });
+}
+
+function renderQrAnalyticsPage({ user, analytics, subscription }) {
+  const { summary, daily, recentScans } = analytics;
+  const dynamicUrl = `https://getqrly.com/q/${encodeURIComponent(summary.slug)}`;
+  const maxDaily = Math.max(1, ...daily.map((item) => item.scans));
+  const bars = daily.map((item) => `
+    <div class="detail-bar-item" title="${escapeHtml(formatDay(item.day))}: ${item.scans} scans">
+      <strong>${item.scans}</strong>
+      <div class="detail-bar-track"><i style="height:${Math.max(item.scans ? 8 : 2, (item.scans / maxDaily) * 100)}%"></i></div>
+      <span>${escapeHtml(formatDay(item.day))}</span>
+    </div>
+  `).join("");
+  const scanRows = recentScans.length
+    ? recentScans.map((scan) => `
+      <tr>
+        <td data-label="Date/time">${escapeHtml(formatDate(scan.scanned_at))}</td>
+        <td data-label="Referrer">${escapeHtml(describeReferrer(scan.referrer))}</td>
+        <td data-label="Device">${escapeHtml(describeDevice(scan.user_agent))}</td>
+      </tr>
+    `).join("")
+    : `<tr><td class="empty-state" colspan="3">No successful scans recorded yet.</td></tr>`;
+
+  return layout({
+    title: `${summary.slug} Analytics | GetQRly`,
+    description: `Scan analytics for the ${summary.slug} dynamic QR code.`,
+    user,
+    body: `
+      <main class="analytics-detail-shell">
+        <a class="back-link" href="/dashboard">&larr; Back to dashboard</a>
+        <div class="analytics-detail-heading">
+          <div>
+            <span class="kicker">QR ANALYTICS</span>
+            <h1>${escapeHtml(summary.slug)}</h1>
+            <p>Performance and recent scan activity for this dynamic QR code.</p>
+          </div>
+          <a class="secondary-button" href="/dashboard/qrcodes/${summary.id}/qr.png?download=1">Download QR</a>
+        </div>
+
+        <section class="qr-detail-card">
+          <div><span>Dynamic URL</span><a href="${escapeHtml(dynamicUrl)}" target="_blank" rel="noopener">${escapeHtml(dynamicUrl)}</a></div>
+          <div><span>Destination</span><a href="${escapeHtml(summary.destination_url)}" target="_blank" rel="noopener">${escapeHtml(summary.destination_url)}</a></div>
+        </section>
+
+        <section class="metric-grid detail-metrics">
+          <article class="metric-card"><span>Total scans</span><strong>${summary.total_scans}</strong><small>All time</small></article>
+          <article class="metric-card"><span>Today</span><strong>${summary.today_scans}</strong><small>UTC day</small></article>
+          <article class="metric-card"><span>Last 7 days</span><strong>${summary.seven_day_scans}</strong><small>Recorded scans</small></article>
+          <article class="metric-card"><span>Last 30 days</span><strong>${summary.thirty_day_scans}</strong><small>Recorded scans</small></article>
+          <article class="metric-card last-scan-card"><span>Last scan</span><strong>${escapeHtml(formatDate(summary.last_scan_at))}</strong><small>Most recent successful redirect</small></article>
+        </section>
+
+        ${subscription.hasFullAnalytics ? `
+        <section class="chart-card detail-chart-card">
+          <div class="chart-heading"><div><span class="kicker">7-DAY TREND</span><h2>Daily scans</h2></div></div>
+          <div class="detail-chart" role="img" aria-label="Daily scans for the last seven days">${bars}</div>
+        </section>
+
+        <section class="history-card detail-history-card">
+          <div class="chart-heading"><div><span class="kicker">SCAN HISTORY</span><h2>Recent scans</h2></div><span>Latest 20 successful scans</span></div>
+          <div class="history-scroll">
+            <table class="history-table">
+              <thead><tr><th>Date/time</th><th>Referrer</th><th>Device / user agent</th></tr></thead>
+              <tbody>${scanRows}</tbody>
+            </table>
+          </div>
+        </section>
+        ` : `
+        <section class="analytics-lock-card detail-lock-card">
+          <div>
+            <span class="kicker">FULL ANALYTICS</span>
+            <h2>Upgrade for trends and scan history</h2>
+            <p>Basic totals remain available on Free. Pro and Business include daily charts, referrers, device summaries, and recent scan activity.</p>
+          </div>
+          <a class="primary-button" href="/billing#plans">Upgrade plan</a>
+        </section>
+        `}
+      </main>
+    `,
+  });
+}
+
+function renderBillingPage({ user, subscription, plans }) {
+  const planCards = plans.map((plan) => {
+    const current = subscription.id === plan.id;
+    const limit = plan.maxDynamicQr === null ? "Unlimited" : plan.maxDynamicQr;
+
+    return `
+      <article class="billing-plan-card ${current ? "current" : ""}">
+        <div class="billing-plan-heading">
+          <span class="kicker">${current ? "CURRENT PLAN" : "GETQRLY PLAN"}</span>
+          <h2>${escapeHtml(plan.name)}</h2>
+          <strong>${limit}<small> dynamic QR codes</small></strong>
+        </div>
+        <ul>${plan.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join("")}</ul>
+        ${current
+          ? `<span class="billing-current-button">Current plan</span>`
+          : `<button class="primary-button billing-upgrade-button" type="button" disabled>Upgrade coming soon</button>`}
+      </article>
+    `;
+  }).join("");
+
+  return layout({
+    title: "Billing and Plans | GetQRly",
+    description: "View your GetQRly plan and dynamic QR code limits.",
+    user,
+    body: `
+      <main class="billing-shell">
+        <div class="billing-hero">
+          <span class="kicker">BILLING</span>
+          <h1>Plans that grow with your QR codes</h1>
+          <p>Payments are not enabled yet. Your account and plan structure are ready for a future checkout provider.</p>
+        </div>
+        <section class="billing-summary-card">
+          <div>
+            <span>Current plan</span>
+            <strong>${escapeHtml(subscription.name)}</strong>
+          </div>
+          <div>
+            <span>Dynamic QR limit</span>
+            <strong>${subscription.maxDynamicQr === null ? "Unlimited" : subscription.maxDynamicQr}</strong>
+          </div>
+          <div>
+            <span>Plan expiry</span>
+            <strong>${escapeHtml(formatDate(subscription.planExpiry))}</strong>
+          </div>
+        </section>
+        <section class="billing-plans" id="plans">${planCards}</section>
+        <p class="billing-note">Stripe and PayPal checkout are intentionally not connected. Upgrade controls will activate when a billing provider is configured.</p>
+      </main>
     `,
   });
 }
@@ -345,6 +512,8 @@ function renderEditPage({ user, csrfToken, qrCode, error = "" }) {
 
 module.exports = {
   renderAuthPage,
+  renderBillingPage,
   renderDashboard,
   renderEditPage,
+  renderQrAnalyticsPage,
 };

@@ -1,5 +1,19 @@
 const modal = document.querySelector("#qr-preview-modal");
 
+function trackRedirectEvent(queryName, eventName) {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get(queryName) !== "1" || typeof window.gtag !== "function") return;
+
+  window.gtag("event", eventName, {
+    transport_type: "beacon",
+  });
+  url.searchParams.delete(queryName);
+  window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
+trackRedirectEvent("welcome", "sign_up");
+trackRedirectEvent("created", "create_dynamic_qr");
+
 if (modal) {
   const modalTitle = document.querySelector("#qr-modal-title");
   const modalImage = document.querySelector("#qr-modal-image");

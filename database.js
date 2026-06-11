@@ -57,11 +57,37 @@ database.exec(`
 
   CREATE INDEX IF NOT EXISTS idx_scan_events_qrcode_id ON scan_events(qrcode_id);
   CREATE INDEX IF NOT EXISTS idx_scan_events_scanned_at ON scan_events(scanned_at);
+
+  CREATE TABLE IF NOT EXISTS qr_scans (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    qrcode_id INTEGER NOT NULL,
+    scanned_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ip_address TEXT,
+    user_agent TEXT,
+    referrer TEXT,
+    FOREIGN KEY (qrcode_id) REFERENCES qrcodes(id) ON DELETE CASCADE
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_qr_scans_qrcode_id ON qr_scans(qrcode_id);
+  CREATE INDEX IF NOT EXISTS idx_qr_scans_scanned_at ON qr_scans(scanned_at);
+
+  INSERT OR IGNORE INTO qr_scans (id, qrcode_id, scanned_at, user_agent, referrer)
+  SELECT id, qrcode_id, scanned_at, user_agent, referrer
+  FROM scan_events;
 `);
 
 const userColumns = database.prepare("PRAGMA table_info(users)").all();
 if (!userColumns.some((column) => column.name === "password_hash")) {
   database.exec("ALTER TABLE users ADD COLUMN password_hash TEXT");
+}
+if (!userColumns.some((column) => column.name === "plan")) {
+  database.exec("ALTER TABLE users ADD COLUMN plan TEXT NOT NULL DEFAULT 'free'");
+}
+if (!userColumns.some((column) => column.name === "plan_expiry")) {
+  database.exec("ALTER TABLE users ADD COLUMN plan_expiry TEXT");
+}
+if (!userColumns.some((column) => column.name === "max_dynamic_qr")) {
+  database.exec("ALTER TABLE users ADD COLUMN max_dynamic_qr INTEGER NOT NULL DEFAULT 3");
 }
 
 const findQrCode = database.prepare(`
@@ -77,12 +103,12 @@ const incrementScanCount = database.prepare(`
 `);
 
 const createScanEvent = database.prepare(`
-  INSERT INTO scan_events (qrcode_id, scanned_at, referrer, user_agent)
-  VALUES (?, ?, ?, ?)
+  INSERT INTO qr_scans (qrcode_id, scanned_at, ip_address, user_agent, referrer)
+  VALUES (?, ?, ?, ?, ?)
 `);
 
 const findUserByEmail = database.prepare(`
-  SELECT id, email, password_hash, created_at
+  SELECT id, email, password_hash, created_at, plan, plan_expiry, max_dynamic_qr
   FROM users
   WHERE email = ?
 `);
@@ -103,7 +129,10 @@ const findSessionStatement = database.prepare(`
     sessions.csrf_token,
     sessions.expires_at,
     users.id AS user_id,
-    users.email
+    users.email,
+    users.plan,
+    users.plan_expiry,
+    users.max_dynamic_qr
   FROM sessions
   JOIN users ON users.id = sessions.user_id
   WHERE sessions.token_hash = ?
@@ -120,10 +149,22 @@ const deleteExpiredSessionsStatement = database.prepare(`
 `);
 
 const listUserQrCodesStatement = database.prepare(`
-  SELECT id, slug, destination_url, created_at, expires_at, scan_count
+  SELECT
+    qrcodes.id,
+    qrcodes.slug,
+    qrcodes.destination_url,
+    qrcodes.created_at,
+    qrcodes.expires_at,
+    qrcodes.scan_count,
+    COUNT(CASE WHEN qr_scans.scanned_at >= ? THEN 1 END) AS today_scans,
+    COUNT(CASE WHEN qr_scans.scanned_at >= ? THEN 1 END) AS seven_day_scans,
+    COUNT(CASE WHEN qr_scans.scanned_at >= ? THEN 1 END) AS thirty_day_scans,
+    MAX(qr_scans.scanned_at) AS last_scan_at
   FROM qrcodes
-  WHERE user_id = ?
-  ORDER BY created_at DESC, id DESC
+  LEFT JOIN qr_scans ON qr_scans.qrcode_id = qrcodes.id
+  WHERE qrcodes.user_id = ?
+  GROUP BY qrcodes.id
+  ORDER BY qrcodes.created_at DESC, qrcodes.id DESC
 `);
 
 const findOwnedQrCodeStatement = database.prepare(`
@@ -148,6 +189,12 @@ const deleteQrCodeStatement = database.prepare(`
   WHERE id = ? AND user_id = ?
 `);
 
+const countUserQrCodesStatement = database.prepare(`
+  SELECT COUNT(*) AS count
+  FROM qrcodes
+  WHERE user_id = ?
+`);
+
 const userAnalyticsSummaryStatement = database.prepare(`
   SELECT
     COUNT(*) AS qr_count,
@@ -159,16 +206,16 @@ const userAnalyticsSummaryStatement = database.prepare(`
 
 const recentScanCountStatement = database.prepare(`
   SELECT COUNT(*) AS count
-  FROM scan_events
-  JOIN qrcodes ON qrcodes.id = scan_events.qrcode_id
-  WHERE qrcodes.user_id = ? AND scan_events.scanned_at >= ?
+  FROM qr_scans
+  JOIN qrcodes ON qrcodes.id = qr_scans.qrcode_id
+  WHERE qrcodes.user_id = ? AND qr_scans.scanned_at >= ?
 `);
 
 const dailyScansStatement = database.prepare(`
-  SELECT substr(scan_events.scanned_at, 1, 10) AS day, COUNT(*) AS scans
-  FROM scan_events
-  JOIN qrcodes ON qrcodes.id = scan_events.qrcode_id
-  WHERE qrcodes.user_id = ? AND scan_events.scanned_at >= ?
+  SELECT substr(qr_scans.scanned_at, 1, 10) AS day, COUNT(*) AS scans
+  FROM qr_scans
+  JOIN qrcodes ON qrcodes.id = qr_scans.qrcode_id
+  WHERE qrcodes.user_id = ? AND qr_scans.scanned_at >= ?
   GROUP BY day
   ORDER BY day
 `);
@@ -183,16 +230,50 @@ const topQrCodesStatement = database.prepare(`
 
 const recentScanHistoryStatement = database.prepare(`
   SELECT
-    scan_events.id,
-    scan_events.scanned_at,
-    scan_events.referrer,
-    scan_events.user_agent,
+    qr_scans.id,
+    qr_scans.scanned_at,
+    qr_scans.referrer,
+    qr_scans.user_agent,
     qrcodes.slug
-  FROM scan_events
-  JOIN qrcodes ON qrcodes.id = scan_events.qrcode_id
+  FROM qr_scans
+  JOIN qrcodes ON qrcodes.id = qr_scans.qrcode_id
   WHERE qrcodes.user_id = ?
-  ORDER BY scan_events.scanned_at DESC, scan_events.id DESC
+  ORDER BY qr_scans.scanned_at DESC, qr_scans.id DESC
   LIMIT 30
+`);
+
+const qrAnalyticsSummaryStatement = database.prepare(`
+  SELECT
+    qrcodes.id,
+    qrcodes.slug,
+    qrcodes.destination_url,
+    qrcodes.created_at,
+    qrcodes.expires_at,
+    qrcodes.scan_count AS total_scans,
+    COUNT(CASE WHEN qr_scans.scanned_at >= ? THEN 1 END) AS today_scans,
+    COUNT(CASE WHEN qr_scans.scanned_at >= ? THEN 1 END) AS seven_day_scans,
+    COUNT(CASE WHEN qr_scans.scanned_at >= ? THEN 1 END) AS thirty_day_scans,
+    MAX(qr_scans.scanned_at) AS last_scan_at
+  FROM qrcodes
+  LEFT JOIN qr_scans ON qr_scans.qrcode_id = qrcodes.id
+  WHERE qrcodes.id = ? AND qrcodes.user_id = ?
+  GROUP BY qrcodes.id
+`);
+
+const qrDailyScansStatement = database.prepare(`
+  SELECT substr(scanned_at, 1, 10) AS day, COUNT(*) AS scans
+  FROM qr_scans
+  WHERE qrcode_id = ? AND scanned_at >= ?
+  GROUP BY day
+  ORDER BY day
+`);
+
+const qrRecentScansStatement = database.prepare(`
+  SELECT id, scanned_at, ip_address, user_agent, referrer
+  FROM qr_scans
+  WHERE qrcode_id = ?
+  ORDER BY scanned_at DESC, id DESC
+  LIMIT 20
 `);
 
 function resolveQrCode(slug, scan = {}) {
@@ -215,8 +296,9 @@ function resolveQrCode(slug, scan = {}) {
     createScanEvent.run(
       qrCode.id,
       scan.scannedAt || new Date().toISOString(),
-      scan.referrer || null,
+      scan.ipAddress || null,
       scan.userAgent || null,
+      scan.referrer || null,
     );
     database.exec("COMMIT");
   } catch (error) {
@@ -256,7 +338,13 @@ function deleteExpiredSessions(now) {
 }
 
 function listUserQrCodes(userId) {
-  return listUserQrCodesStatement.all(userId);
+  const ranges = getDateRanges();
+  return listUserQrCodesStatement.all(
+    ranges.dayStart,
+    ranges.sevenDaysAgo,
+    ranges.thirtyDaysAgo,
+    userId,
+  );
 }
 
 function findOwnedQrCode(id, userId) {
@@ -276,11 +364,15 @@ function deleteQrCode(id, userId) {
   return deleteQrCodeStatement.run(id, userId).changes > 0;
 }
 
+function countUserQrCodes(userId) {
+  return countUserQrCodesStatement.get(userId).count;
+}
+
 function toIsoDay(date) {
   return date.toISOString().slice(0, 10);
 }
 
-function getUserAnalytics(userId) {
+function getDateRanges() {
   const now = new Date();
   const dayStart = new Date(now);
   dayStart.setUTCHours(0, 0, 0, 0);
@@ -288,13 +380,25 @@ function getUserAnalytics(userId) {
   sevenDaysAgo.setUTCHours(0, 0, 0, 0);
   const thirtyDaysAgo = new Date(now.getTime() - 29 * 24 * 60 * 60 * 1000);
   thirtyDaysAgo.setUTCHours(0, 0, 0, 0);
+
+  return {
+    now,
+    dayStart: dayStart.toISOString(),
+    sevenDaysAgo: sevenDaysAgo.toISOString(),
+    thirtyDaysAgo: thirtyDaysAgo.toISOString(),
+  };
+}
+
+function getUserAnalytics(userId) {
+  const ranges = getDateRanges();
+  const now = ranges.now;
   const fourteenDaysAgo = new Date(now.getTime() - 13 * 24 * 60 * 60 * 1000);
   fourteenDaysAgo.setUTCHours(0, 0, 0, 0);
 
   const summary = userAnalyticsSummaryStatement.get(now.toISOString(), userId);
-  const todayScans = recentScanCountStatement.get(userId, dayStart.toISOString()).count;
-  const sevenDayScans = recentScanCountStatement.get(userId, sevenDaysAgo.toISOString()).count;
-  const thirtyDayScans = recentScanCountStatement.get(userId, thirtyDaysAgo.toISOString()).count;
+  const todayScans = recentScanCountStatement.get(userId, ranges.dayStart).count;
+  const sevenDayScans = recentScanCountStatement.get(userId, ranges.sevenDaysAgo).count;
+  const thirtyDayScans = recentScanCountStatement.get(userId, ranges.thirtyDaysAgo).count;
   const dailyRows = dailyScansStatement.all(userId, fourteenDaysAgo.toISOString());
   const dailyMap = new Map(dailyRows.map((row) => [row.day, row.scans]));
   const daily = [];
@@ -320,10 +424,40 @@ function getUserAnalytics(userId) {
   };
 }
 
+function getQrAnalytics(id, userId) {
+  const ranges = getDateRanges();
+  const summary = qrAnalyticsSummaryStatement.get(
+    ranges.dayStart,
+    ranges.sevenDaysAgo,
+    ranges.thirtyDaysAgo,
+    id,
+    userId,
+  );
+
+  if (!summary) return null;
+
+  const dailyRows = qrDailyScansStatement.all(id, ranges.sevenDaysAgo);
+  const dailyMap = new Map(dailyRows.map((row) => [row.day, row.scans]));
+  const daily = [];
+
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const date = new Date(ranges.now.getTime() - offset * 24 * 60 * 60 * 1000);
+    const day = toIsoDay(date);
+    daily.push({ day, scans: dailyMap.get(day) || 0 });
+  }
+
+  return {
+    summary,
+    daily,
+    recentScans: qrRecentScansStatement.all(id),
+  };
+}
+
 module.exports = {
   createQrCode,
   createSession,
   createUser,
+  countUserQrCodes,
   database,
   databasePath,
   deleteExpiredSessions,
@@ -332,6 +466,7 @@ module.exports = {
   findOwnedQrCode,
   findSession,
   findUser,
+  getQrAnalytics,
   getUserAnalytics,
   listUserQrCodes,
   resolveQrCode,
